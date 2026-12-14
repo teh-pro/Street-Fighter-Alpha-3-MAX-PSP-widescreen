@@ -1,0 +1,29 @@
+name: Build Pattern Patcher EXE (Win7 Compatible)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-exe:
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python 3.8 (32-bit for Windows 7 support)
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.8.10'
+          architecture: 'x86'
+
+      - name: Build EXE with PyInstaller
+        run: |
+          pip install pyinstaller
+          $script = Get-ChildItem -Recurse -Filter *patcher*.py | Select-Object -First 1 -ExpandProperty FullName
+          pyinstaller --onefile --console --name sfa3_ws_patternpatcher "$script"
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sfa3-ws-patcher-win7
+          path: dist/sfa3_ws_patternpatcher.exe
